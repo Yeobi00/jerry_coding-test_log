@@ -18,53 +18,47 @@ public class Main {
         }
 
         int l = Integer.parseInt(br.readLine());
-        ArrayDeque<int[]> q = new ArrayDeque<>();
+        ArrayDeque<int[]> turns = new ArrayDeque<>();
         for (int i = 0; i < l; i++) {
             st = new StringTokenizer(br.readLine());
             int t = Integer.parseInt(st.nextToken());
-            String c = st.nextToken();
-            int j;
-            if (c.equals("L")) j = 0;
-            else j = 1;
-            q.offer(new int[]{t, j});
+            char c = st.nextToken().charAt(0);
+            turns.offer(new int[]{t, c == 'L' ? 0 : 1});
         }
-
-        boolean[][] mine = new boolean[n][n];
-        int rTail = 0, cTail = 0, rHead = 0, cHead = 0;
-        int d = 1;
-        mine[0][0] = true;
-        int time = 0;
 
         int[] dr = {-1, 0, 1, 0};
         int[] dc = {0, 1, 0, -1};
 
-        int[][] dirAt = new int[n][n];
+        boolean[][] body = new boolean[n][n];
+        ArrayDeque<int[]> snake = new ArrayDeque<>();
+        snake.offer(new int[]{0, 0});
+        body[0][0] = true;
+
+        int d = 1;
+        int time = 0;
 
         while (true) {
             time++;
 
-            dirAt[rHead][cHead] = d;
-            int nr = rHead + dr[d];
-            int nc = cHead + dc[d];
+            int[] head = snake.peekFirst();
+            int nr = head[0] + dr[d];
+            int nc = head[1] + dc[d];
 
-            if (nr < 0 || nr >= n || nc < 0 || nc >= n) break;
-            if (mine[nr][nc]) break;
+            if (nr < 0 || nr >= n || nc < 0 || nc >= n || body[nr][nc]) break;
 
-            rHead = nr;
-            cHead = nc;
+            snake.offerFirst(new int[]{nr, nc});
+            body[nr][nc] = true;
 
-            if (map[nr][nc] == 1) map[nr][nc] = 0;
-            else {
-                mine[rTail][cTail] = false;
-                int td = dirAt[rTail][cTail];
-                rTail += dr[td];
-                cTail += dc[td];
+            if (map[nr][nc] == 1) {
+                map[nr][nc] = 0;
+            } else {
+                int[] tail = snake.pollLast();
+                body[tail[0]][tail[1]] = false;
             }
-            mine[rHead][cHead] = true;
 
-            if (!q.isEmpty() && q.peek()[0] == time) {
-                int[] trans = q.poll();
-                d = trans[1] == 0 ? (d + 3) % 4 : (d + 1) % 4;
+            if (!turns.isEmpty() && turns.peek()[0] == time) {
+                int[] t = turns.poll();
+                d = t[1] == 0 ? (d + 3) % 4 : (d + 1) % 4;
             }
         }
 
