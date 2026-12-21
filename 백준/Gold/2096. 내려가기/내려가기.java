@@ -6,8 +6,8 @@ public class Main {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
         int n = Integer.parseInt(br.readLine());
 
-        int max0 = 0, max1 = 0, max2 = 0;
-        int min0 = 0, min1 = 0, min2 = 0;
+        int[][] dpMax = new int[n + 1][3];
+        int[][] dpMin = new int[n + 1][3];
 
         for (int i = 1; i <= n; i++) {
             StringTokenizer st = new StringTokenizer(br.readLine());
@@ -15,22 +15,19 @@ public class Main {
             int b = Integer.parseInt(st.nextToken());
             int c = Integer.parseInt(st.nextToken());
 
-            int nMax0 = Math.max(max0, max1) + a;
-            int nMax1 = Math.max(Math.max(max0, max1), max2) + b;
-            int nMax2 = Math.max(max1, max2) + c;
+            dpMax[i][0] = Math.max(dpMax[i - 1][0], dpMax[i - 1][1]) + a;
+            dpMax[i][1] = Math.max(Math.max(dpMax[i - 1][0], dpMax[i - 1][1]), dpMax[i - 1][2]) + b;
+            dpMax[i][2] = Math.max(dpMax[i - 1][1], dpMax[i - 1][2]) + c;
 
-            int nMin0 = Math.min(min0, min1) + a;
-            int nMin1 = Math.min(Math.min(min0, min1), min2) + b;
-            int nMin2 = Math.min(min1, min2) + c;
-
-            max0 = nMax0; max1 = nMax1; max2 = nMax2;
-            min0 = nMin0; min1 = nMin1; min2 = nMin2;
+            dpMin[i][0] = Math.min(dpMin[i - 1][0], dpMin[i - 1][1]) + a;
+            dpMin[i][1] = Math.min(Math.min(dpMin[i - 1][0], dpMin[i - 1][1]), dpMin[i - 1][2]) + b;
+            dpMin[i][2] = Math.min(dpMin[i - 1][1], dpMin[i - 1][2]) + c;
         }
 
         StringBuilder sb = new StringBuilder();
-        sb.append(Math.max(Math.max(max0, max1), max2))
+        sb.append(Math.max(Math.max(dpMax[n][0], dpMax[n][1]), dpMax[n][2]))
                 .append(" ")
-                .append(Math.min(Math.min(min0, min1), min2));
+                .append(Math.min(Math.min(dpMin[n][0], dpMin[n][1]), dpMin[n][2]));
         System.out.print(sb);
     }
 }
