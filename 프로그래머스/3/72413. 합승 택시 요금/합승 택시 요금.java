@@ -1,49 +1,65 @@
 import java.util.*;
 
 class Solution {
-    static final int INF = 100_000_000;
-    
     public int solution(int n, int s, int a, int b, int[][] fares) {
-        List<int[]>[] adj = new ArrayList[n + 1];
-        for (int i = 0; i <= n; i++) adj[i] = new ArrayList<>();
-        for (int[] f: fares) {
-            adj[f[0]].add(new int[]{f[1], f[2]});
-            adj[f[1]].add(new int[]{f[0], f[2]});
-        }
         
-        int[] dS = dijkstra(adj, s);
-        int[] dA = dijkstra(adj, a);
-        int[] dB = dijkstra(adj, b);
-        
-        int answer = INF;
+        List<Node>[] graph = new ArrayList[n + 1];
         for (int i = 1; i <= n; i++) {
-            answer = Math.min(answer, dS[i] + dA[i] + dB[i]);
+            graph[i] = new ArrayList<>();
         }
-        return answer;
+        
+        for (int[] fare: fares) {
+            graph[fare[0]].add(new Node(fare[1], fare[2]));
+            graph[fare[1]].add(new Node(fare[0], fare[2]));
+        }
+        
+        int[] distS = dijkstra(s, n, graph);
+        int[] distA = dijkstra(a, n, graph);
+        int[] distB = dijkstra(b, n, graph);
+        
+        int result = Integer.MAX_VALUE;
+        for (int i = 1; i <= n; i++) {
+            if (distS[i] == Integer.MAX_VALUE) continue;
+            result = Math.min(result, distS[i] + distA[i] + distB[i]);
+        }
+        return result;
     }
     
-    int[] dijkstra(List<int[]>[] adj, int start) {
-        int[] dist = new int[adj.length];
-        Arrays.fill(dist, INF);
+    public int[] dijkstra(int start, int n, List<Node>[] graph) {
+        int[] dist = new int[n + 1];
+        Arrays.fill(dist, Integer.MAX_VALUE);
         dist[start] = 0;
         
-        PriorityQueue<int[]> pq = new PriorityQueue<>((x, y) -> x[1] - y[1]);
-        pq.offer(new int[]{start, 0});
+        PriorityQueue<Node> pq = new PriorityQueue<>();
+        pq.offer(new Node(start, 0));
         
         while (!pq.isEmpty()) {
-            int[] cur = pq.poll();
-            int u = cur[0], d = cur[1];
-            if (d > dist[u]) continue;
+            Node cur = pq.poll();
+            if (cur.cost > dist[cur.to]) continue;
             
-            for (int[] e: adj[u]) {
-                int v = e[0], w = e[1];
-                if (dist[u] + w < dist[v]) {
-                    dist[v] = dist[u] + w;
-                    pq.offer(new int[]{v, dist[v]});
+            for (Node next: graph[cur.to]) {
+                int newCost = dist[cur.to] + next.cost;
+                if (newCost < dist[next.to]) {
+                    dist[next.to] = newCost;
+                    pq.offer(new Node(next.to, newCost));
                 }
             }
         }
         
         return dist;
+    }
+    
+    public class Node implements Comparable<Node> {
+        int to, cost;
+        
+        Node(int to, int cost) {
+            this.to = to;
+            this.cost = cost;
+        }
+        
+        @Override
+        public int compareTo(Node o) {
+            return Integer.compare(this.cost, o.cost);
+        }
     }
 }
